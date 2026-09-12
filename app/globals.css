@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0D1322;
+
+  /* Brand Tokens */
+  --primary: #00A6FF;
+  --primary-foreground: #ffffff;
+  --navy: #0D1322;
+  --navy-foreground: #ffffff;
+  --charcoal: #1E293B;
+  --charcoal-foreground: #ffffff;
+  --canvas: #F8FAFC;
+  --canvas-foreground: #0D1322;
+  --surface: #ffffff;
+  --surface-foreground: #0D1322;
+  --muted: #94A3B8;
+  --muted-foreground: #64748B;
+  --destructive: #EF4444;
+  --destructive-foreground: #ffffff;
+  --border: #E2E8F0;
+  --ring: #00A6FF;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-charcoal: var(--charcoal);
+  --color-charcoal-foreground: var(--charcoal-foreground);
+  --color-canvas: var(--canvas);
+  --color-canvas-foreground: var(--canvas-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-open-sans);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@utility input-base {
+  @apply w-full rounded-lg border border-border bg-canvas px-3 py-2.5 text-sm text-foreground outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-primary/30;
+}
+
+/* ──────────────────────────────────────────────
+   Brands marquee (seamless infinite logo slider)
+   ────────────────────────────────────────────── */
+@keyframes brands-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.brands-marquee {
+  animation: brands-marquee 30s linear infinite;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+/* ──────────────────────────────────────────────
+   Blog article — clean typography helpers
+   Styles structural elements inserted by the
+   Admin article editor inside `.prose` bodies.
+   ────────────────────────────────────────────── */
+.prose img {
+  cursor: zoom-in;
+}
+
+.prose .blog-img {
+  margin: 0;
+}
+
+.prose .blog-img img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.prose .blog-img figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* Floating images: right / left / full width */
+.prose .blog-img-right {
+  float: right;
+  width: 46%;
+  margin: 0.5rem 0 1rem 1.5rem;
+}
+
+.prose .blog-img-left {
+  float: left;
+  width: 46%;
+  margin: 0.5rem 1.5rem 1rem 0;
+}
+
+.prose .blog-img-wide {
+  float: none;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .prose .blog-img-right,
+  .prose .blog-img-left {
+    float: none;
+    width: 100%;
+    margin: 1rem 0;
+  }
+}
+
+/* Callout / note boxes */
+.prose .blog-callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--primary);
+  border-radius: 0 0.625rem 0.625rem 0;
+  background: var(--canvas);
+}
+
+.prose .blog-callout > :first-child {
+  margin-top: 0;
+}
+
+.prose .blog-callout > :last-child {
+  margin-bottom: 0;
+}
+
+.prose .blog-callout .callout-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/* Code blocks */
+.prose pre code {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* ── Cart badge pop ───────────────────────────── */
+/* Replays whenever the badge is re-keyed (itemCount changes), giving instant
+   visual feedback on "Ajouter au panier" without any server round-trip. */
+@keyframes cart-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-cart-pop {
+  animation: cart-pop 0.28s ease-out;
+}
