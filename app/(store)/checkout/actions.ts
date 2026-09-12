@@ -104,7 +104,43 @@ export async function placeOrderAction(
       shipping_fee: Number(d.shipping_fee),
       total_amount: Number(d.total_amount),
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      "[checkout] failed:",
+      JSON.stringify(serializeCheckoutError(error), null, 2)
+    );
     return { ok: false, error: "Impossible d'enregistrer la commande. Réessayez." };
   }
+}
+
+function serializeCheckoutError(error: unknown): unknown {
+  if (error instanceof Error) {
+    const err = error as Error & {
+      code?: unknown;
+      details?: unknown;
+      hint?: unknown;
+    };
+    return {
+      name: err.name,
+      message: err.message,
+      ...(err.code !== undefined && { code: err.code }),
+      ...(err.details !== undefined && { details: err.details }),
+      ...(err.hint !== undefined && { hint: err.hint }),
+      ...(err.stack !== undefined && { stack: err.stack }),
+    };
+  }
+  if (typeof error === "object" && error !== null) {
+    const err = error as Record<string, unknown>;
+    const hasKnownFields =
+      "message" in err || "code" in err || "details" in err || "hint" in err;
+    if (hasKnownFields) {
+      return {
+        ...("message" in err && { message: err.message }),
+        ...("code" in err && { code: err.code }),
+        ...("details" in err && { details: err.details }),
+        ...("hint" in err && { hint: err.hint }),
+      };
+    }
+  }
+  return error;
 }
