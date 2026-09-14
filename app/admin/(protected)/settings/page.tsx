@@ -16,6 +16,8 @@ import {
   Share2,
   Search,
   FileText,
+  KeyRound,
+  AlertTriangle,
 } from "lucide-react";
 import { fetchSiteSettings } from "@/lib/supabase";
 import {
@@ -28,7 +30,7 @@ import {
 } from "@/components/admin/ui";
 import type { AboutStat, SiteSettings } from "@/types";
 import { cn } from "@/lib/utils";
-import { adminSaveSettingsAction } from "./actions";
+import { adminSaveSettingsAction, adminChangePasswordAction } from "./actions";
 import { adminUploadImageAction } from "../actions";
 
 const DEFAULT_ABOUT_STATS: AboutStat[] = [
@@ -142,6 +144,144 @@ const SOCIAL_FIELDS: {
     color: "text-red-600",
   },
 ];
+
+interface PasswordFieldErrors {
+  current?: string;
+  new?: string;
+  confirm?: string;
+  form?: string;
+}
+
+function PasswordForm() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [errors, setErrors] = useState<PasswordFieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: PasswordFieldErrors = {};
+    if (!currentPassword.trim()) {
+      next.current = "Veuillez saisir votre mot de passe actuel.";
+    }
+    if (!newPassword || newPassword.length < 8) {
+      next.new =
+        "Le nouveau mot de passe doit contenir au moins 8 caractères.";
+    }
+    if (newPassword !== confirmPassword) {
+      next.confirm = "Les mots de passe ne correspondent pas.";
+    }
+    if (next.current || next.new || next.confirm) {
+      setErrors(next);
+      setSuccess(false);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+    setSuccess(false);
+    try {
+      const res = await adminChangePasswordAction(
+        currentPassword,
+        newPassword
+      );
+      if (res.success) {
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 4000);
+      } else {
+        setErrors({ form: res.error ?? "Une erreur est survenue." });
+      }
+    } catch {
+      setErrors({ form: "Une erreur est survenue. Réessayez." });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+      <AdminCard>
+        <h3 className="mb-4 text-base font-bold text-slate-900">
+          Changer le mot de passe
+        </h3>
+        <p className="mb-5 text-sm text-slate-500">
+          Saisissez votre mot de passe actuel puis choisissez un nouveau mot de
+          passe d&apos;au moins 8 caractères.
+        </p>
+        {errors.form && (
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            {errors.form}
+          </div>
+        )}
+        <div className="space-y-4">
+          <Field label="Mot de passe actuel">
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              className={inputCls}
+            />
+            {errors.current && (
+              <p className="mt-1 text-xs text-red-600">{errors.current}</p>
+            )}
+          </Field>
+          <Field label="Nouveau mot de passe">
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="new-password"
+              className={inputCls}
+            />
+            {errors.new && (
+              <p className="mt-1 text-xs text-red-600">{errors.new}</p>
+            )}
+          </Field>
+          <Field label="Confirmer le nouveau mot de passe">
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="new-password"
+              className={inputCls}
+            />
+            {errors.confirm && (
+              <p className="mt-1 text-xs text-red-600">{errors.confirm}</p>
+            )}
+          </Field>
+        </div>
+      </AdminCard>
+
+      <div className="flex items-center gap-4">
+        <CharcoalButton type="submit" disabled={submitting}>
+          {submitting ? (
+            <LoadIcon className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          {submitting
+            ? "Modification..."
+            : "Mettre à jour le mot de passe"}
+        </CharcoalButton>
+        {success && (
+          <span className="flex items-center gap-1.5 text-sm text-green-600">
+            <Check className="h-4 w-4" />
+            Mot de passe modifié
+          </span>
+        )}
+      </div>
+    </form>
+  );
+}
 
 export default function AdminSettings() {
   const [form, setForm] = useState<SettingsForm>(INITIAL_FORM);
@@ -381,6 +521,7 @@ export default function AdminSettings() {
     { id: "social", label: "Réseaux Sociaux", icon: <Share2 className="h-4 w-4" /> },
     { id: "seo", label: "SEO & Métadonnées", icon: <Search className="h-4 w-4" /> },
     { id: "about", label: "Page À Propos", icon: <FileText className="h-4 w-4" /> },
+    { id: "password", label: "Mot de passe", icon: <KeyRound className="h-4 w-4" /> },
   ];
 
   return (
@@ -1123,6 +1264,9 @@ export default function AdminSettings() {
           </div>
         </form>
       )}
+
+      {/* ── Mot de passe ─────────────────────── */}
+      {activeTab === "password" && <PasswordForm />}
     </div>
   );
 }
