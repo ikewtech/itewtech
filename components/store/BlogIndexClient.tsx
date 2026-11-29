@@ -8,23 +8,28 @@ import { useSiteSettings } from "@/lib/site-settings-context";
 import type { BlogPost } from "@/types";
 
 interface BlogIndexClientProps {
+  initialPosts?: BlogPost[];
   initialSearch?: string;
   initialCategory?: string | null;
 }
 
 export default function BlogIndexClient({
+  initialPosts,
   initialSearch = "",
   initialCategory = null,
 }: BlogIndexClientProps) {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [fallbackPosts, setPosts] = useState<BlogPost[]>([]);
+  const posts = initialPosts ?? fallbackPosts;
   const [search, setSearch] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState<string | null>(
     initialCategory
   );
-  const [loaded, setLoaded] = useState(false);
+  const [fallbackLoaded, setLoaded] = useState(false);
+  const loaded = initialPosts !== undefined || fallbackLoaded;
   const settings = useSiteSettings();
 
   useEffect(() => {
+    if (initialPosts !== undefined) return;
     let cancelled = false;
     (async () => {
       try {
@@ -38,7 +43,7 @@ export default function BlogIndexClient({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialPosts]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

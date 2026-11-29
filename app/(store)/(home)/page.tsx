@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata, siteTitle, siteDescription } from "@/lib/seo";
 import CategorySidebar from "@/components/store/CategorySidebar";
 import HeroCarousel from "@/components/store/HeroCarousel";
 import SpecialDealCard from "@/components/store/SpecialDealCard";
@@ -15,16 +15,11 @@ import {
 // for client-side Supabase round-trips.
 export const revalidate = 30;
 
-export const metadata: Metadata = {
-  title: "Boutique en ligne",
-  description:
-    "Composants électroniques, cartes Arduino, ESP32, capteurs, moteurs, impression 3D et packs STEM en stock à Kénitra, Maroc.",
-  openGraph: {
-    title: "IKEWTECH - Boutique en ligne",
-    description:
-      "Composants électroniques, cartes Arduino, ESP32, capteurs, moteurs, impression 3D et packs STEM à Kénitra, Maroc.",
-  },
-};
+export const metadata = pageMetadata({
+  path: "/",
+  title: siteTitle,
+  description: siteDescription,
+});
 
 export default async function StoreHomePage() {
   // Fetch everything on the server so the HTML has real data; a failed query

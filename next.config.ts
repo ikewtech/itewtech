@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
   // runtime and a hand-written CSP risks breaking it; revisit for hard-mode.
   async headers() {
     return [
+      ...["/admin/:path*", "/login", "/checkout"].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
       {
         source: "/:path*",
         headers: [

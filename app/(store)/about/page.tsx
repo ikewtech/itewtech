@@ -1,16 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import AboutClient from "@/components/store/AboutClient";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/about",
   title: "À propos",
-  description:
-    "Découvrez IKEWTECH — votre partenaire de confiance en composants électroniques, robotique et impression 3D au Maroc.",
-  openGraph: {
-    title: "À propos d'IKEWTECH",
-    description:
-      "Découvrez IKEWTECH — votre partenaire de confiance en composants électroniques, robotique et impression 3D au Maroc.",
-  },
-};
+  description: "Découvrez IKEWTECH, votre magasin de composants électroniques, de robotique et d’impression 3D à Kénitra.",
+});
 
 export default function AboutPage() {
   return <AboutClient />;

@@ -10,7 +10,7 @@ const isSupabaseConfigured =
  * Supabase stores the session in a `sb-<project-ref>-auth-token` cookie.
  * Matches any project ref.
  */
-const AUTH_COOKIE_RE = /^sb-.+-auth-token$/;
+const AUTH_COOKIE_RE = /^sb-.+-auth-token(?:\.\d+)?$/;
 
 /**
  * Case-insensitive check against the ADMIN_EMAILS allowlist (comma-separated).
@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
   // admin dashboard remains usable in development. Fail CLOSED in production
   // builds — a missing configuration must never open the admin.
   if (!isSupabaseConfigured) {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV === "production" && !isLoginRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/admin/login";
       loginUrl.search = "";

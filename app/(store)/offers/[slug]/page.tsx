@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { breadcrumbs, detailPath, isCurrentOffer, noIndex, pageMetadata, seoText } from "@/lib/seo";
+import JsonLd from "@/components/store/JsonLd";
 import { notFound } from "next/navigation";
 import OfferDetailClient from "@/components/store/OfferDetailClient";
 import { getOfferBySlug } from "@/lib/store-data";
@@ -14,41 +16,30 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getOfferBySlug(slug);
-  if (data) {
-    const desc =
-      data.offer.description ||
-      `${data.offer.title} — pack exclusif chez IKEWTECH à un prix de gros. Livraison partout au Maroc.`;
-    const first = data.products[0];
-    return {
-      title: `${data.offer.title} — Offre`,
-      description: desc,
-      openGraph: {
-        type: "website",
-        title: data.offer.title ?? undefined,
-        description: desc,
-        images:
-          (data.offer.banner_url ?? data.offer.image_url ?? first?.images?.[0])
-            ? [data.offer.banner_url ?? data.offer.image_url ?? first?.images?.[0] ?? ""]
-            : undefined,
-        siteName: "IKEWTECH",
-      },
-      alternates: {
-        canonical: `/offers/${data.offer.slug}`,
-      },
-    };
-  }
-  return { title: "Offre" };
+  if (!data?.offer.is_active) notFound();
+  const { offer, items, products } = data;
+  const title = offer.title || "Offre spéciale";
+  const metadata = pageMetadata({
+    path: detailPath("offers", offer.slug ?? slug),
+    title,
+    description: seoText(offer.description)?.slice(0, 160) ?? `${title} chez IKEWTECH au Maroc.`,
+    image: offer.banner_url ?? offer.image_url ?? products.find((product) => product.id === items[0]?.product_id)?.images?.[0],
+  });
+  return isCurrentOffer(offer) ? metadata : { ...metadata, robots: noIndex };
 }
 
 export default async function OfferDetailPage({ params }: Props) {
   const { slug } = await params;
   const data = await getOfferBySlug(slug);
   if (!data || !data.offer.is_active) notFound();
+  const path = detailPath("offers", data.offer.slug ?? slug);
   return (
-    <OfferDetailClient
-      offer={data.offer}
-      items={data.items}
-      products={data.products}
-    />
+    <>
+      <JsonLd nodes={[breadcrumbs([
+        { name: "Offres", path: "/offers" },
+        { name: data.offer.title || "Offre spéciale", path },
+      ])]} />
+      <OfferDetailClient offer={data.offer} items={data.items} products={data.products} />
+    </>
   );
 }

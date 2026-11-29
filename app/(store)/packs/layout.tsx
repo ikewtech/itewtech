@@ -1,15 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/packs",
   title: "Packs & Kits STEM",
-  description:
-    "Kits STEM et packs complets pour apprendre et construire : ESP32, Arduino, capteurs, moteurs et impression 3D.",
-  openGraph: {
-    title: "Packs & Kits STEM",
-    description:
-      "Kits STEM et packs complets pour apprendre et construire avec IKEWTECH.",
-  },
-};
+  description: "Explorez les kits et packs STEM pour Arduino, ESP32, la robotique et l’électronique.",
+});
 
 export default function PacksLayout({
   children,

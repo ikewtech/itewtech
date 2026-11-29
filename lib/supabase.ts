@@ -65,11 +65,15 @@ export function getPublicUrl(
 const CATEGORY_COLUMNS =
   "id, name, slug, icon, parent_id, display_order, created_at";
 
-export async function fetchCategories(): Promise<Category[]> {
-  const { data, error } = await getSupabase()
+type QueryRange = { from: number; to: number };
+
+export async function fetchCategories(range?: QueryRange): Promise<Category[]> {
+  const query = getSupabase()
     .from("categories")
     .select(CATEGORY_COLUMNS)
     .order("display_order", { ascending: true });
+  if (range) query.order("id").range(range.from, range.to);
+  const { data, error } = await query;
   if (error) throw error;
   return data as Category[];
 }
@@ -301,12 +305,14 @@ export async function fetchPacks(): Promise<Product[]> {
 export const OFFER_ITEM_COLUMNS =
   "id, title, slug, sku, reference, category_id, images, price, old_price, stock_quantity, is_in_stock, technical_specs, features_list, created_at" as const;
 
-export async function fetchActiveOffers(): Promise<SpecialOffer[]> {
-  const { data, error } = await getSupabase()
+export async function fetchActiveOffers(range?: QueryRange): Promise<SpecialOffer[]> {
+  const query = getSupabase()
     .from("special_offers")
     .select("*")
     .eq("is_active", true)
     .order("end_time", { ascending: true });
+  if (range) query.order("id").range(range.from, range.to);
+  const { data, error } = await query;
   if (error) throw error;
   return data as SpecialOffer[];
 }
@@ -400,14 +406,26 @@ export async function fetchAdminProductList(): Promise<Product[]> {
 export const BLOG_CARD_COLUMNS =
   "id, title, slug, excerpt, featured_image, images, category, tags, reading_time, author, published_at, created_at" as const;
 
-export async function fetchBlogPosts(): Promise<BlogPost[]> {
-  const { data, error } = await getSupabase()
+export async function fetchBlogPosts(range?: QueryRange): Promise<BlogPost[]> {
+  const query = getSupabase()
     .from("posts")
     .select(BLOG_CARD_COLUMNS)
     .eq("is_published", true)
     .order("published_at", { ascending: false });
+  if (range) query.order("id").range(range.from, range.to);
+  const { data, error } = await query;
   if (error) throw error;
   return data as BlogPost[];
+}
+
+export async function fetchSitemapProducts(range: QueryRange) {
+  const { data, error } = await getSupabase()
+    .from("products")
+    .select("slug")
+    .order("id")
+    .range(range.from, range.to);
+  if (error) throw error;
+  return data;
 }
 
 /** Recent published posts for the sidebar/across lists — card columns only. */

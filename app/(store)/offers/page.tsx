@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import DealCard from "@/components/store/DealCard";
 import { fetchActiveOffers, fetchOfferProductsByIds } from "@/lib/supabase";
@@ -33,11 +33,11 @@ function numberOrNull(v: number | null | undefined): number {
   return typeof v === "number" && v > 0 ? v : 0;
 }
 
-export const metadata: Metadata = {
-  title: "Offres & Packs — IKEWTECH",
-  description:
-    "Packs et offres spéciales à durée limitée chez IKEWTECH. Des kits complets à prix de gros, livrés partout au Maroc.",
-};
+export const metadata = pageMetadata({
+  path: "/offers",
+  title: "Offres spéciales",
+  description: "Découvrez les offres et packs à durée limitée de la boutique IKEWTECH.",
+});
 
 async function loadDealViews(): Promise<OfferView[]> {
   try {

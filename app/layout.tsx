@@ -3,6 +3,7 @@ import { Open_Sans } from "next/font/google";
 import { CartProvider } from "@/lib/cart-context";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { getSiteSettingsMap } from "@/lib/store-data";
+import { metadataBase, seoImage, siteDescription, siteName, siteTitle } from "@/lib/seo";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -11,60 +12,17 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://ikewtech.ma"),
-  title: {
-    default: "IKEWTECH - Électronique, Robotique & Domotique au Maroc",
-    template: "%s | IKEWTECH - Électronique, Robotique & Domotique au Maroc",
-  },
-  description:
-    "Magasin spécialisé en composants électroniques, cartes Arduino, ESP32, capteurs, moteurs et impression 3D à Kénitra. Livraison rapide partout au Maroc.",
-  keywords: [
-    "Arduino Maroc",
-    "ESP32 Kénitra",
-    "Capteurs",
-    "Robotique",
-    "Impression 3D",
-    "IKEWTECH",
-    "Composants électroniques",
-  ],
-  authors: [{ name: "IKEWTECH" }],
-  creator: "IKEWTECH",
-  publisher: "IKEWTECH",
-  category: "technology",
-  applicationName: "IKEWTECH",
-  openGraph: {
-    type: "website",
-    locale: "fr_MA",
-    url: "https://ikewtech.ma",
-    siteName: "IKEWTECH",
-    title: "IKEWTECH - Électronique, Robotique & Domotique au Maroc",
-    description:
-      "Magasin spécialisé en composants électroniques, cartes Arduino, ESP32, capteurs, moteurs et impression 3D à Kénitra. Livraison rapide partout au Maroc.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "IKEWTECH - Électronique, Robotique & Domotique au Maroc",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "IKEWTECH - Électronique, Robotique & Domotique au Maroc",
-    description:
-      "Magasin spécialisé en composants électroniques, cartes Arduino, ESP32, capteurs, moteurs et impression 3D à Kénitra.",
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://ikewtech.ma",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettingsMap();
+  const favicon = seoImage(settings.favicon_url);
+  return {
+    metadataBase,
+    title: { default: siteTitle, template: "%s | IKEWTECH" },
+    description: siteDescription,
+    applicationName: siteName,
+    icons: favicon ? { icon: { url: favicon } } : undefined,
+  };
+}
 
 export default async function RootLayout({
   children,

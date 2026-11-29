@@ -84,9 +84,11 @@ function fulfilledValue<T>(r: PromiseSettledResult<T>, fallback: T): T {
 // legitimately empty result and fall back to client-side fetching.
 const EMPTY_PRODUCTS: Product[] = [];
 
+export const getStoreCategories = cache(async () => fetchCategories());
+
 export const getSidebarCategories = cache(async (): Promise<Category[]> => {
   try {
-    return await fetchCategories();
+    return await getStoreCategories();
   } catch {
     // A category query failure must not take down the whole store — the
     // caller renders an empty/missing filter bar and carries on.

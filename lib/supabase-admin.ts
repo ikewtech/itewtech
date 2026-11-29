@@ -6,7 +6,7 @@ import { createAdminServerClient, isSupabaseConfigured } from "@/lib/supabase-se
  * Supabase stores the session in a `sb-<project-ref>-auth-token` cookie.
  * Matches any project ref (mirrors middleware.ts).
  */
-const AUTH_COOKIE_RE = /^sb-.+-auth-token$/;
+const AUTH_COOKIE_RE = /^sb-.+-auth-token(?:\.\d+)?$/;
 
 /**
  * Clears any Supabase session cookies from the response. Writes are only

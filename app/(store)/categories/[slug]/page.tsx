@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { breadcrumbs, detailPath, pageMetadata, pageNumber, paginatedPath } from "@/lib/seo";
+import JsonLd from "@/components/store/JsonLd";
+import { notFound } from "next/navigation";
 import CategoryPageClient from "@/components/store/CategoryPageClient";
-import { expandCategoryIds, getCatalogPage, getSidebarCategories } from "@/lib/store-data";
+import { expandCategoryIds, getCatalogPage, getStoreCategories } from "@/lib/store-data";
 import type { CatalogSort } from "@/lib/supabase";
 
 interface Props {
@@ -8,22 +11,17 @@ interface Props {
   searchParams: Promise<{ page?: string; sub?: string; sort?: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  try {
-    const categories = await getSidebarCategories();
-    const cat = categories.find((c) => c.slug === slug);
-    if (cat) {
-      return {
-        title: cat.name,
-        description: `Découvrez nos ${cat.name} chez IKEWTECH à Kénitra. Livraison rapide partout au Maroc.`,
-        alternates: { canonical: `/categories/${cat.slug}` },
-      };
-    }
-  } catch {
-    // fall back below
-  }
-  return { title: "Catégorie" };
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ slug }, filters] = await Promise.all([params, searchParams]);
+  const categories = await getStoreCategories();
+  const category = categories.find((item) => item.slug === slug);
+  if (!category) notFound();
+  const path = detailPath("categories", category.slug);
+  return pageMetadata({
+    path: paginatedPath(path, pageNumber(filters.page)),
+    title: category.name,
+    description: `Explorez la gamme ${category.name} chez IKEWTECH à Kénitra. Livraison partout au Maroc.`,
+  });
 }
 
 type CategorySort = "asc" | "desc" | null;
@@ -38,18 +36,18 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const sp = await searchParams;
 
-  const rawPage = Number.parseInt(sp.page ?? "1", 10);
-  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const page = pageNumber(sp.page);
   const sort = sp.sort === "asc" || sp.sort === "desc" ? sp.sort : null;
 
-  const categories = await getSidebarCategories();
-  const cat = categories.find((c) => c.slug === slug) ?? null;
+  const categories = await getStoreCategories();
+  const cat = categories.find((c) => c.slug === slug);
+  if (!cat) notFound();
 
   // Products are fetched server-side as a `.range()` slice, page-by-page —
   // pagination never silently hides products once the tree outgrows a page.
-  const treeIds = cat ? expandCategoryIds(categories, cat.id) : [];
-  const subFilter = cat && sp.sub && treeIds.includes(sp.sub) ? sp.sub : null;
-  const categoryIds = cat ? (subFilter ? [subFilter] : treeIds) : null;
+  const treeIds = expandCategoryIds(categories, cat.id);
+  const subFilter = sp.sub && treeIds.includes(sp.sub) ? sp.sub : null;
+  const categoryIds = subFilter ? [subFilter] : treeIds;
 
   const data = await getCatalogPage({
     page,
@@ -58,13 +56,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   });
 
   return (
-    <CategoryPageClient
-      slug={slug}
-      data={data}
-      categories={categories}
-      category={cat}
-      subFilter={subFilter}
-      sort={sort}
-    />
+    <>
+      <JsonLd nodes={[breadcrumbs([
+        { name: "Boutique", path: "/products" },
+        { name: cat.name, path: detailPath("categories", cat.slug) },
+      ])]} />
+      <CategoryPageClient
+        slug={slug}
+        data={data}
+        categories={categories}
+        category={cat}
+        subFilter={subFilter}
+        sort={sort}
+      />
+    </>
   );
 }
