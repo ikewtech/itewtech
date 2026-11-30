@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Flame, Clock, Zap } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import OptimizedStoreImage from "./OptimizedStoreImage";
 import type { SpecialDealData } from "@/lib/store-data";
 
 const emptySubscribe = () => () => {};
@@ -189,7 +189,7 @@ export default function SpecialDealCard({
           <>
             {displayImage ? (
               <div className="relative mx-auto h-32 w-full overflow-hidden rounded-lg bg-canvas">
-                <Image
+                <OptimizedStoreImage
                   src={displayImage}
                   alt={deal.title}
                   fill

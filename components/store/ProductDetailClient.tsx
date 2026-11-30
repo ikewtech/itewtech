@@ -15,7 +15,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import OptimizedStoreImage from "./OptimizedStoreImage";
 import StoreImage from "./StoreImage";
 import { useCartActions } from "@/lib/cart-context";
 import { useSiteSettings } from "@/lib/site-settings-context";
@@ -164,7 +164,7 @@ export default function ProductDetailClient({
                   {reference}
                 </div>
               ) : (
-                <Image
+                <OptimizedStoreImage
                   src={imageSrc}
                   alt={product.title}
                   width={900}

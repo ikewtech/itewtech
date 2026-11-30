@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Zap } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import OptimizedStoreImage from "./OptimizedStoreImage";
 import type { HeroSlideData } from "@/lib/store-data";
 
 interface HeroCarouselProps {
@@ -198,7 +198,7 @@ export default function HeroCarousel({ initialSlides }: HeroCarouselProps) {
             >
               {heroImage && !imageFailed ? (
                 <div className="relative h-64 w-full max-w-md md:h-72">
-                  <Image
+                  <OptimizedStoreImage
                     src={heroImage}
                     alt={slide.title}
                     fill
