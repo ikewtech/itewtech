@@ -13,6 +13,7 @@ import { cache } from "react";
 import {
   CATALOG_PAGE_SIZE,
   fetchActiveBanners,
+  fetchActiveOffers,
   fetchActiveBrands,
   fetchBlogPostBySlug,
   fetchCatalogPage,
@@ -26,7 +27,6 @@ import {
   fetchRelatedProducts,
   fetchSiteSettingsMap,
   fetchTopProducts,
-  getSupabase,
   type CatalogSort,
 } from "@/lib/supabase";
 import type {
@@ -47,6 +47,7 @@ export interface HeroSlideData {
 }
 
 export interface SpecialDealData {
+  id: string;
   title: string;
   price: number;
   oldPrice: number;
@@ -211,43 +212,22 @@ export const getFeaturedProducts = cache(
   }
 );
 
-/**
- * First live special offer/pack (active + within its window), ISR-cached.
- * Returns `null` when no offer is running or when Supabase is unreachable.
- */
-export const getSpecialDeal = cache(
-  async (): Promise<SpecialDealData | null> => {
-    let offer: SpecialOffer | null = null;
-    try {
-      const { data, error } = await getSupabase()
-        .from("special_offers")
-        .select("*")
-        .eq("is_active", true)
-        .gte("end_time", new Date().toISOString())
-        .order("end_time", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      if (!error) offer = (data as SpecialOffer | null) ?? null;
-    } catch {
-      return null;
-    }
-    if (!offer) return null;
+/** Home cards use the same active offers and ordering as /offers. */
+export const getSpecialDeals = cache(async (): Promise<SpecialDealData[]> => {
+  // The fourth offer signals that the home column must link to the full list.
+  const offers = (await fetchActiveOffers()).slice(0, 4);
+  const firstProductIds = offers.map(
+    (offer) => offer.items?.[0]?.product_id ?? offer.product_id
+  );
+  const wantedIds = [...new Set(firstProductIds.filter((id) => id != null))];
+  const products = await fetchOfferProductsByIds(wantedIds).catch(() => []);
+  const productsById = new Map(products.map((product) => [product.id, product]));
 
-    const items = offer.items?.length
-      ? offer.items
-      : offer.product_id
-        ? [{ product_id: offer.product_id, quantity: 1 }]
-        : [];
-    let products: Product[] = [];
-    if (items.length) {
-      try {
-        products = await fetchOfferProductsByIds(items.map((i) => i.product_id));
-      } catch {
-        products = [];
-      }
-    }
-    const first = products[0] ?? null;
+  return offers.map((offer, index) => {
+    const productId = firstProductIds[index];
+    const first = productId ? productsById.get(productId) : undefined;
     return {
+      id: offer.id,
       title: offer.title || first?.title || "Offre spéciale",
       price: Number(offer.bundle_price ?? offer.discount_price),
       oldPrice: Number(
@@ -263,8 +243,8 @@ export const getSpecialDeal = cache(
       image: first?.images?.[0] ?? null,
       offerImage: offer.banner_url ?? offer.image_url ?? null,
     };
-  }
-);
+  });
+});
 
 /**
  * Full offer/pack for the dedicated /offers/[slug] detail page: the offer

@@ -1,13 +1,13 @@
 import { pageMetadata, siteTitle, siteDescription } from "@/lib/seo";
 import CategorySidebar from "@/components/store/CategorySidebar";
 import HeroCarousel from "@/components/store/HeroCarousel";
-import SpecialDealCard from "@/components/store/SpecialDealCard";
+import HomeOffersAndProducts from "./HomeOffersAndProducts";
 import ProductGrid from "@/components/store/ProductGrid";
 import {
   getBannerSlides,
   getFeaturedProducts,
   getSidebarCategories,
-  getSpecialDeal,
+  getSpecialDeals,
 } from "@/lib/store-data";
 
 // ISR: static for 30s then revalidated in the background (stale-while-revalidate).
@@ -22,14 +22,12 @@ export const metadata = pageMetadata({
 });
 
 export default async function StoreHomePage() {
-  // Fetch everything on the server so the HTML has real data; a failed query
-  // simply becomes `undefined` and the client component falls back to its own
-  // resilient fetch (retry button included) instead of blanking.
-  const [categoriesR, slidesR, featuredR, dealR] = await Promise.allSettled([
+  // Load each dataset independently so one failed query cannot blank the home page.
+  const [categoriesR, slidesR, featuredR, dealsR] = await Promise.allSettled([
     getSidebarCategories(),
     getBannerSlides(),
     getFeaturedProducts(20),
-    getSpecialDeal(),
+    getSpecialDeals(),
   ]);
   const initialCategories =
     categoriesR.status === "fulfilled" ? categoriesR.value : undefined;
@@ -37,7 +35,7 @@ export default async function StoreHomePage() {
     slidesR.status === "fulfilled" ? slidesR.value : undefined;
   const initialData =
     featuredR.status === "fulfilled" ? featuredR.value : undefined;
-  const initialDeal = dealR.status === "fulfilled" ? dealR.value : undefined;
+  const deals = dealsR.status === "fulfilled" ? dealsR.value : [];
 
   return (
     <>
@@ -71,14 +69,9 @@ export default async function StoreHomePage() {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-5">
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-4">
-          <div className="lg:col-span-1">
-            <SpecialDealCard initialDeal={initialDeal} />
-          </div>
-          <div className="lg:col-span-3">
-            <ProductGrid initialData={initialData} />
-          </div>
-        </section>
+        <HomeOffersAndProducts deals={deals}>
+          <ProductGrid initialData={initialData} />
+        </HomeOffersAndProducts>
       </div>
     </>
   );
