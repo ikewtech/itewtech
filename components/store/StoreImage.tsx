@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,7 @@ export default function StoreImage({
   const [errorCount, setErrorCount] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [prevSrc, setPrevSrc] = useState(src);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   // reset the error state when the src actually changes (render-phase
   // adjustment — the documented React pattern for prop changes)
@@ -49,6 +50,18 @@ export default function StoreImage({
     setErrorCount(0);
     setLoaded(false);
   }
+
+  // An image that was already decoded before React hydrated (cached, or loaded
+  // by the browser's native `loading="lazy"` before the `onLoad` listener was
+  // attached) will never fire `load` again. Without this check `loaded` stays
+  // false and the blur-up filter is never removed. `complete` tells us the
+  // browser already has the pixels; re-check on src/retry changes too.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [src, errorCount]);
 
   // re-attempt a failed image when the user returns to the tab (iOS cancels
   // in-flight requests when the tab is backgrounded)
@@ -88,6 +101,7 @@ export default function StoreImage({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       key={errorCount}
+      ref={imgRef}
       src={src}
       alt={alt}
       width={width}
